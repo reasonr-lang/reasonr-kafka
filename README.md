@@ -5,7 +5,7 @@ The Kafka bus of the ReasonR engine and the `kafka` transport of external reques
 The standard `reasonrd` distribution ([reasonr-engine](https://github.com/tycheg/reasonr-engine)) includes the adapters. A server of your own imports the package:
 
 ```go
-import _ "github.com/tycheg/reasonr-kafka/src" // bus: { type: kafka }, integrations.<System>: { type: kafka }
+import _ "github.com/tycheg/reasonr-kafka/src" // bus, integrations.<System>, notifications.hub: { type: kafka }
 ```
 
 ## Contracts
@@ -18,6 +18,7 @@ It requires the contract of plugins alone (`reasonr-engine/port`): imports `port
 |---|---|
 | `src/publisher.go` | The bus: a ready message is a record with ce_* headers |
 | `src/requests.go` | The request transport: a ready request is a record in the system's topic |
+| `src/hub.go` | The notification hub: one topic every instance writes and reads from its end |
 | `src/client.go` | Connections, TLS, SASL, topic creation |
 | `src/register.go` | The `bus` and `integrations` factories |
 | `docs` | The documentation |
