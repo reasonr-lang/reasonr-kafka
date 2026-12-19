@@ -326,3 +326,23 @@ func TestRequests(t *testing.T) {
 		return tr, readerOf(newReader(t, addr, topic))
 	})
 }
+
+// TestHubLink: the hub over Kafka gives every instance every message, the
+// sender's included (porttest.RunHubLink).
+func TestHubLink(t *testing.T) {
+	addr := broker(t)
+	topic := prefix() + "-hub"
+	createTopics(t, addr, 1, topic)
+	porttest.RunHubLink(t, func(t *testing.T) port.HubLink {
+		f, ok := registry.Registered().Hubs["kafka"]
+		if !ok {
+			t.Fatal("the kafka hub is not registered")
+		}
+		l, err := f(node(t, "type: kafka\nbrokers: ["+addr+"]\ntopic: "+topic+"\n"), registry.Deps{})
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { _ = l.Close() })
+		return l
+	})
+}
