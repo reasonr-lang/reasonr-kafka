@@ -60,7 +60,8 @@ func newPublisher(n *port.Node, d registry.Deps) (port.Publisher, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &Publisher{Client: c, Topic: topic, Settings: settings}, nil
+	return &Publisher{Client: c, Topic: topic, Settings: settings,
+		Open: func(opts ...kgo.Opt) (*kgo.Client, error) { return newClient(n, opts...) }}, nil
 }
 
 // newRequests is the transport integrations.<system>: { type: kafka,
