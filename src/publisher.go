@@ -20,6 +20,9 @@ type Publisher struct {
 	// Settings are the topic creation settings (create_topics); nil — not
 	// set.
 	Settings *port.TopicSettings
+	// Open makes a client of the same connection for a reader (Subscribe);
+	// nil — the bus is only written.
+	Open func(opts ...kgo.Opt) (*kgo.Client, error)
 }
 
 var (

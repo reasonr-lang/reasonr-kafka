@@ -10,6 +10,7 @@ import (
 	"os"
 	"reflect"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -325,4 +326,90 @@ func TestRequests(t *testing.T) {
 		createTopics(t, addr, 1, topic)
 		return tr, readerOf(newReader(t, addr, topic))
 	})
+}
+
+// TestHubLink: the hub over Kafka gives every instance every message, the
+// sender's included (porttest.RunHubLink).
+func TestHubLink(t *testing.T) {
+	addr := broker(t)
+	topic := prefix() + "-hub"
+	createTopics(t, addr, 1, topic)
+	porttest.RunHubLink(t, func(t *testing.T) port.HubLink {
+		f, ok := registry.Registered().Hubs["kafka"]
+		if !ok {
+			t.Fatal("the kafka hub is not registered")
+		}
+		l, err := f(node(t, "type: kafka\nbrokers: ["+addr+"]\ntopic: "+topic+"\n"), registry.Deps{})
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { _ = l.Close() })
+		return l
+	})
+}
+
+// TestSubscribe: the bus reads back what it published, as a consumer
+// group: the message's attributes from its headers, a message whose handle
+// failed handed again, then the next ones in order (compiler plan 0050).
+func TestSubscribe(t *testing.T) {
+	addr := broker(t)
+	template := prefix() + ".{kind}.{type}"
+	topic := strings.NewReplacer("{kind}", "event", "{type}", "Billing.Desk").Replace(template)
+	createTopics(t, addr, 1, topic)
+	f, ok := registry.Registered().Publishers["kafka"]
+	if !ok {
+		t.Fatal("the kafka bus is not registered")
+	}
+	pub, err := f(node(t, "type: kafka\nbrokers: ["+addr+"]\ntopic: \""+template+"\"\n"), registry.Deps{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	p := pub.(*Publisher)
+	defer p.Close()
+	var msgs []port.Message
+	for i := range 3 {
+		m := port.Message{Kind: port.MessageEvent, Tenant: "t1", Position: port.Position(10 + i), Index: 0, Type: "Billing.Desk",
+			Name: "cashMoved", Subject: "d1", At: time.Date(2026, 12, 20, 0, 0, 0, 0, time.UTC), Data: []byte(fmt.Sprintf(`{"amount":"%d"}`, i))}
+		m.Topic = topic
+		m.Attributes = []port.Attribute{{Name: "specversion", Value: "1.0"}, {Name: "id", Value: fmt.Sprintf("t1/%d/0", 10+i)},
+			{Name: "source", Value: "reasonr/t1/Billing.Desk"}, {Name: "type", Value: "Billing.Desk.cashMoved"}, {Name: "subject", Value: "d1"},
+			{Name: "time", Value: "2026-12-20T00:00:00Z"}, {Name: "tenant", Value: "t1"}, {Name: "position", Value: strconv.Itoa(10 + i)},
+			{Name: "kind", Value: "event"}}
+		msgs = append(msgs, m)
+	}
+	if err := p.Publish(context.Background(), msgs); err != nil {
+		t.Fatal(err)
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+	defer cancel()
+	type got struct {
+		id string
+		m  port.Message
+	}
+	var seen []got
+	failedOnce := false
+	err = p.Subscribe(ctx, prefix()+"-group", []string{topic}, func(_ context.Context, m *port.Message, id string) error {
+		if m.Position == 11 && !failedOnce {
+			failedOnce = true
+			return errors.New("not yet")
+		}
+		seen = append(seen, got{id, *m})
+		if len(seen) == 3 {
+			cancel()
+		}
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(seen) != 3 || !failedOnce {
+		t.Fatalf("read %d messages, the failed one again: %v", len(seen), failedOnce)
+	}
+	for i, g := range seen {
+		m := g.m
+		if g.id != fmt.Sprintf("t1/%d/0", 10+i) || m.Type != "Billing.Desk" || m.Name != "cashMoved" || m.Subject != "d1" || m.Tenant != "t1" ||
+			m.Position != port.Position(10+i) || string(m.Data) != fmt.Sprintf(`{"amount":"%d"}`, i) {
+			t.Errorf("message %d: %s %+v", i, g.id, m)
+		}
+	}
 }

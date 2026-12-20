@@ -11,7 +11,12 @@ bus:
 
 integrations:
   Payments: { type: kafka, brokers: [kafka:9092], topic: "reasonr.request.{system}" }   # {tenant}, {system}
+
+notifications:
+  hub: { type: kafka, brokers: [kafka:9092], topic: reasonr.hub, create_topics: { partitions: 1 } }
 ```
+
+The notification hub over Kafka (`notifications.hub`) is one topic, `reasonr.hub` by default, every instance writes and reads from its end with no consumer group: the notifications to other actors, the forgotten subjects, the rollouts and the change feed of live queries reach every instance — the gateways' too — without a hub of the main store. Delivery is at most once, as the hub's contract says; a topic of one partition keeps the messages' order, and a short retention is enough (`retention.ms`).
 
 | Key | What it sets |
 |---|---|
