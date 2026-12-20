@@ -4,7 +4,7 @@ GO ?= go
 # REASONR_TEST_KAFKA=localhost:19092 make test. Topics are not created
 # automatically: the tests create their own.
 
-.PHONY: all check fmt-check vet lint test test-race kafka-up kafka-down
+.PHONY: all check fmt-check vet lint test test-race kafka-up kafka-down api-diff
 
 all: check
 
@@ -42,3 +42,8 @@ kafka-up:
 
 kafka-down:
 	docker rm -f reasonr-kafka
+
+# The Go API changes since the last release (compiler plan 0056, F3): an
+# incompatible one fails unless a commit says why (Breaks-API: <why>).
+api-diff:
+	ci/api-diff.sh .
