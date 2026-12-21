@@ -1,4 +1,4 @@
-module github.com/tycheg/reasonr-kafka
+module github.com/reasonr-lang/reasonr-kafka
 
 go 1.27.4
 
@@ -8,7 +8,7 @@ require (
 	// reasonrd compiles the lz4 reasonrd links.
 	github.com/twmb/franz-go v1.22.1
 	github.com/twmb/franz-go/pkg/kmsg v1.15.2
-	github.com/tycheg/reasonr-engine/port v0.7.11
+	github.com/reasonr-lang/reasonr-engine/port v0.7.11
 )
 
 require (

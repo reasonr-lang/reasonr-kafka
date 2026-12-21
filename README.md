@@ -2,10 +2,10 @@
 
 The Kafka bus of the ReasonR engine and the `kafka` transport of external requests, on franz-go: an idempotent producer, `acks=all`, partitioning by key compatible with the Java client (murmur2).
 
-The standard `reasonrd` distribution ([reasonr-engine](https://github.com/tycheg/reasonr-engine)) includes the adapters. A server of your own imports the package:
+The standard `reasonrd` distribution ([reasonr-engine](https://github.com/reasonr-lang/reasonr-engine)) includes the adapters. A server of your own imports the package:
 
 ```go
-import _ "github.com/tycheg/reasonr-kafka/src" // bus, integrations.<System>, notifications.hub: { type: kafka }
+import _ "github.com/reasonr-lang/reasonr-kafka/src" // bus, integrations.<System>, notifications.hub: { type: kafka }
 ```
 
 ## Contracts
