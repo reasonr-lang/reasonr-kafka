@@ -1,11 +1,13 @@
 # ReasonR Kafka adapters
 
+[![CI](https://github.com/reasonr-lang/reasonr-kafka/actions/workflows/ci.yml/badge.svg)](https://github.com/reasonr-lang/reasonr-kafka/actions/workflows/ci.yml) [![coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Freasonr-lang%2Freasonr-site%2Fstatus%2Freasonr-kafka%2Fcoverage.json)](https://reasonr.dev/status/) [![tests](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Freasonr-lang%2Freasonr-site%2Fstatus%2Freasonr-kafka%2Ftests.json)](https://reasonr.dev/status/) [![release](https://img.shields.io/github/v/tag/reasonr-lang/reasonr-kafka?filter=v*&label=release)](https://github.com/reasonr-lang/reasonr-kafka/tags) [![license](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE) [![Go reference](https://pkg.go.dev/badge/github.com/reasonr-lang/reasonr-kafka.svg)](https://pkg.go.dev/github.com/reasonr-lang/reasonr-kafka)
+
 The Kafka bus of the ReasonR engine and the `kafka` transport of external requests, on franz-go: an idempotent producer, `acks=all`, partitioning by key compatible with the Java client (murmur2).
 
-The standard `reasonrd` distribution ([reasonr-engine](https://github.com/tycheg/reasonr-engine)) includes the adapters. A server of your own imports the package:
+The standard `reasonrd` distribution ([reasonr-engine](https://github.com/reasonr-lang/reasonr-engine)) includes the adapters. A server of your own imports the package:
 
 ```go
-import _ "github.com/tycheg/reasonr-kafka/src" // bus, integrations.<System>, notifications.hub: { type: kafka }
+import _ "github.com/reasonr-lang/reasonr-kafka/src" // bus, integrations.<System>, notifications.hub: { type: kafka }
 ```
 
 ## Contracts
