@@ -3,12 +3,12 @@ module github.com/reasonr-lang/reasonr-kafka
 go 1.27.4
 
 require (
+	github.com/reasonr-lang/reasonr-engine/port v0.8.0
 	// franz-go v1.22.2 and later require lz4 v4.1.33, and lz4 v4.1.32 and
 	// later do not assemble on amd64 in a binary plugin: a plugin built for
 	// reasonrd compiles the lz4 reasonrd links.
 	github.com/twmb/franz-go v1.22.1
 	github.com/twmb/franz-go/pkg/kmsg v1.15.2
-	github.com/reasonr-lang/reasonr-engine/port v0.8.0
 )
 
 require (
