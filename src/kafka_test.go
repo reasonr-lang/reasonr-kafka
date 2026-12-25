@@ -206,8 +206,16 @@ func TestTopics(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	if have, err := b.DescribeTopics(ctx, names); err != nil || !maps.Equal(have, map[string]int{names[0]: 2, names[1]: 2}) {
-		t.Fatalf("after creation: %v, %v", have, err)
+	// The broker's metadata shows a new topic a moment after its creation
+	// (a loaded machine: the release's acceptance stage).
+	for deadline := time.Now().Add(10 * time.Second); ; time.Sleep(100 * time.Millisecond) {
+		have, err := b.DescribeTopics(ctx, names)
+		if err == nil && maps.Equal(have, map[string]int{names[0]: 2, names[1]: 2}) {
+			break
+		}
+		if time.Now().After(deadline) {
+			t.Fatalf("after creation: %v, %v", have, err)
+		}
 	}
 	if got := topicConfig(t, addr, names[0], "retention.ms"); got != "3600000" {
 		t.Errorf("retention.ms = %q", got)
